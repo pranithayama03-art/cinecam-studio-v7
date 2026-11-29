@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#050607"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>CineCam Pro</title><link rel="stylesheet" href="css/app.css"></head>
+<body>
+<div id="app">
+  <header id="top">
+    <span id="sInfo">—</span>
+    <span id="recT" hidden></span>
+    <span class="r"><button id="pause" class="pill" hidden aria-label="Pause recording">❚❚</button><span class="vu" id="vu" hidden><i id="vuf"></i></span><span id="bat"></span><button id="menu" aria-label="Settings">⚙</button></span>
+  </header>
+  <main id="stage">
+    <div id="frame">
+      <video id="v" playsinline muted autoplay></video><canvas id="ov"></canvas>
+      <div id="mon"><canvas id="hist" width="128" height="64"></canvas><canvas id="wave" width="160" height="80" hidden></canvas><canvas id="vec" width="96" height="96" hidden></canvas></div>
+      <div id="ring" hidden></div><div id="flash"></div>
+    </div>
+    <div id="count" hidden></div><div id="toast" hidden></div>
+    <div id="msg" hidden><p id="msgT"></p><button id="retry" class="btn">Retry · మళ్ళీ ప్రయత్నించండి</button></div>
+  </main>
+  <footer id="ctrl">
+    <div id="dial" hidden><div class="dh"><span id="dl"></span><output id="dv"></output><button id="da" class="btn">AUTO</button></div><input id="dr" type="range" min="0" max="1000" step="1"></div>
+    <div id="params"></div>
+    <div id="lenses"></div>
+    <div id="bar">
+      <div class="seg" id="modes"><button data-m="photo">PHOTO</button><button data-m="video">VIDEO</button></div>
+      <button id="shut" aria-label="Shutter"></button>
+      <span class="rt"><button id="gal" aria-label="Session captures" hidden></button><button id="flip" aria-label="Flip camera">⟲</button></span>
+    </div>
+  </footer>
+  <div id="sheet" hidden><div class="sh"><nav id="tabs"></nav><button id="close" aria-label="Close">✕</button></div><div id="tc"></div></div>
+</div>
+<script src="js/camera.js"></script><script src="js/aids.js"></script><script src="js/tools.js"></script><script src="js/app.js"></script><script src="js/extras.js"></script><script src="js/extras2.js"></script><script src="js/extras3.js"></script><script src="js/extras4.js"></script><script src="js/grade.js"></script><script src="js/shoot.js"></script><script src="js/qr.js"></script><script src="js/link.js"></script><script src="js/remote.js"></script><script src="js/studio-cam.js"></script>
+</body></html>

@@ -18,13 +18,13 @@ tg('FRAME','safe','Safe zones (90% / 80%)');
 sel('FRAME','sq','Anamorphic de-squeeze',[[1,'Off'],[1.33,'1.33×'],[1.5,'1.5×'],[1.55,'1.55×'],[1.8,'1.8×'],[2,'2.0×']],{on:()=>CC.frame()});
 tg('FRAME','mirror','Mirror front camera',{on:()=>CC.frame()});
 
-sel('CAPTURE','res','Resolution',[['720','HD 720p'],['1080','Full HD 1080p'],['4k','4K UHD']],{on:()=>CC.cam.start()});
-sel('CAPTURE','fps','Frame rate',[[24,'24 fps'],[25,'25 fps'],[30,'30 fps'],[60,'60 fps']],{on:()=>CC.cam.start()});
+sel('CAPTURE','res','Resolution',[['max','Best available (up to 4K)'],['4k','4K UHD'],['1080','Full HD 1080p'],['720','HD 720p']],{str:1,ess:1,on:()=>CC.cam.start()});
+sel('CAPTURE','fps','Frame rate',[[24,'24 fps · cinema'],[25,'25 fps'],[30,'30 fps · normal'],[60,'60 fps · smooth / slow motion']],{ess:1,on:()=>CC.cam.start()});
 sel('CAPTURE','codec','Video format',[['auto','Auto (best)'],['video/mp4;codecs=avc1','MP4 · H.264'],['video/webm;codecs=vp9','WebM · VP9'],['video/webm;codecs=vp8','WebM · VP8']]);
-sel('CAPTURE','bit','Bitrate',[[8,'8 Mbps · ~60 MB/min'],[25,'25 Mbps · ~190 MB/min'],[50,'50 Mbps · ~375 MB/min'],[100,'100 Mbps · ~750 MB/min']]);
-sel('CAPTURE','timer','Countdown timer',[[0,'Off'],[3,'3 s'],[10,'10 s']]);
+sel('CAPTURE','bit','Bitrate',[['auto','Auto (best for the resolution)'],[8,'8 Mbps · ~60 MB/min'],[25,'25 Mbps · ~190 MB/min'],[50,'50 Mbps · ~375 MB/min'],[100,'100 Mbps · ~750 MB/min']]);
+sel('CAPTURE','timer','Countdown timer',[[0,'Off'],[3,'3 s'],[10,'10 s']],{ess:1});
 sel('CAPTURE','interval','Intervalometer (photo mode)',[[0,'Off'],[1,'Every 1 s'],[2,'Every 2 s'],[5,'Every 5 s'],[10,'Every 10 s']]);
-tg('CAPTURE','torch','Torch / light',{dis:()=>!CC.cam.caps.torch,on:v=>CC.cam.set({torch:v})});
+tg('CAPTURE','torch','Torch / light',{ess:1,dis:()=>!CC.cam.caps.torch,on:v=>CC.cam.set({torch:v})});
 btn('CAPTURE','Lock exposure + focus + WB',()=>{
   const s=CC.cam.st,c=CC.cam.caps,p={};
   if(c.iso&&s.iso){p.exposureMode='manual';p.iso=s.iso;p.exposureTime=s.exposureTime}
@@ -34,9 +34,9 @@ btn('CAPTURE','Lock exposure + focus + WB',()=>{
 });
 btn('CAPTURE','Unlock all (back to Auto)',()=>{CC.cam.man={};CC.cam.set({exposureMode:'continuous',focusMode:'continuous',whiteBalanceMode:'continuous',exposureCompensation:0});CC.toast('Auto')});
 
-tg('AUDIO','mic','Microphone (record audio)',{on:v=>v?CC.mic.start():CC.mic.stop()});
-rg('AUDIO','gain','Mic gain',-12,24,1,v=>(v>0?'+':'')+v+' dB',{on:()=>CC.mic.apply()});
-tg('AUDIO','wind','Wind cut (140 Hz high-pass)',{on:()=>CC.mic.apply()});
+tg('AUDIO','mic','Microphone (record audio)',{ess:1,on:v=>v?CC.mic.start():CC.mic.stop()});
+rg('AUDIO','gain','Mic gain',-12,24,1,v=>(v>0?'+':'')+v+' dB',{ess:1,on:()=>CC.mic.apply()});
+tg('AUDIO','wind','Wind cut (140 Hz high-pass)',{ess:1,on:()=>CC.mic.apply()});
 
 T({tab:'INFO',type:'custom',render:()=>{
   const c=CC.cam.caps,s=CC.cam.st,d=document.createElement('div');d.className='info';

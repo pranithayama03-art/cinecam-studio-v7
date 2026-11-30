@@ -162,11 +162,11 @@ function camSheet(c){
 }
 
 /* ── clips panel ── */
-async function refreshClips(){try{const n=(await ST.all('clips')).length;$('#clipsb').textContent=`Clips (${n})`}catch(e){}}
+async function refreshClips(){try{const n=(await ST.all('clips')).filter(c=>c.kind!=='audio').length;$('#clipsb').textContent=`Clips (${n})`}catch(e){}}
 $('#clipsb').onclick=async()=>{
   hideOverlay();const o=overlay=h('div','ov'),hd=h('div','gh'),b=h('div','body'),x=h('button','btn','Close');x.onclick=hideOverlay;
   hd.append(h('b','','Clips on this device'),x);const list=h('div','list');
-  const clips=(await ST.all('clips')).sort((a,b)=>a.name<b.name?-1:1),takes={};clips.forEach(c=>(takes[c.take]=takes[c.take]||[]).push(c));
+  const clips=(await ST.all('clips')).filter(c=>c.kind!=='audio').sort((a,b)=>a.name<b.name?-1:1),takes={};clips.forEach(c=>(takes[c.take]=takes[c.take]||[]).push(c));
   if(!clips.length)list.append(h('small','','No clips yet. Record with ALL REC; clips arrive here after each take.'));
   Object.keys(takes).sort().forEach(k=>{
     const hh=h('h4','',k+' '),ed=h('a','btn','Edit take');ed.href='editor.html#take='+encodeURIComponent(k);ed.style.marginLeft='8px';hh.append(ed);list.append(hh);

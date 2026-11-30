@@ -113,6 +113,7 @@ T({tab:'REMOTE',type:'custom',render:()=>{
   r.append(b(pc?'New director link':'Start director link',start));if(pc)r.append(b('Disconnect',()=>{close();CC.sheet()}));
   if(pc&&pc.signalingState==='have-local-offer')r.append(b('Show pairing',()=>{$('#sheet').hidden=true;if(modal)modal.hidden=false;else start()}));
   d.append(r);
+  const lk=h('div','prow');[['studio.html','Open Studio hub (director, up to 6 phones)'],['editor.html','Open Editor']].forEach(([u,t])=>{const a=h('a','btn',t);a.href=u;a.style.textDecoration='none';a.style.color='inherit';lk.append(a)});d.append(lk);
   d.append(h('p','',supported?'Director watches the live picture on another phone or laptop and can start/stop recording, add markers, pull focus and zoom. Works best when both devices are on the same Wi-Fi network. No server or account is used.':'This browser does not support WebRTC pairing.'));
   return d;
 }});

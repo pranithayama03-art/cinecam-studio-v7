@@ -87,7 +87,7 @@ btn('PRO','Grey card WB (aim focus point at grey/white)',async()=>{
 let bc=null,bx=null,bst=null,brun=false;
 /* Shared processing pipeline. Modules add: CC.recNeed (should the recording be processed?), CC.recSrc (graded source),
    CC.recLayers (draw on top: slate etc.). One canvas stream is reused by every recorder, including pre-record ones. */
-CC.recNeed=[()=>S.burn];CC.recLayers=[];
+CC.recNeed=[()=>S.burn,()=>+S.fps===24&&Math.round(cam.st.frameRate||24)>25];CC.recLayers=[]; /* 24 fps chosen but camera gives 30: the pipeline outputs true 24p */
 CC.slateText=()=>`${S.prefix||'CINECAM'} S${p2(S.scene||1)} T${p2(S.take||1)}`;
 const need=()=>CC.recNeed.some(f=>f());
 CC.recTrack=()=>{
@@ -96,7 +96,7 @@ CC.recTrack=()=>{
   if(live&&bc.width===V.videoWidth&&bc.height===V.videoHeight)return bst.getVideoTracks()[0];
   if(brun)endBurn();
   bc=h('canvas');bc.width=V.videoWidth;bc.height=V.videoHeight;bx=bc.getContext('2d');
-  const fps=fpsNow();
+  const fps=Math.min(fpsNow(),+S.fps||30);
   const draw=()=>{
     const W=bc.width,H=bc.height,u=Math.max(.5,H/1080);
     bx.filter=(S.burn&&S.burnLook&&CC.LOOKS&&CC.LOOKS[S.look])||'none';bx.drawImage((CC.recSrc&&CC.recSrc())||V,0,0,W,H);bx.filter='none';
@@ -174,6 +174,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ── CHECK: pre-flight before a take ── */
+let diskFree=null;const du=async()=>{const u=CC.disk&&CC.disk.ok&&await CC.disk.usage();diskFree=u?u.free:null};CC.on('disk',du);setInterval(du,15000);
 let bat=null;if(navigator.getBattery)navigator.getBattery().then(b=>bat=b).catch(()=>{});
 T({tab:'CHECK',type:'custom',render:()=>{
   const d=h('div','info'),s=cam.st,c=cam.caps,L=(ok,t)=>d.append(h('div',ok?'ok':'no',(ok?'✓ ':'! ')+t));
@@ -183,9 +184,10 @@ T({tab:'CHECK',type:'custom',render:()=>{
   L(Math.round(s.frameRate||0)>=+S.fps,`Frame rate ${Math.round(s.frameRate||0)} fps`+(Math.round(s.frameRate||0)<+S.fps?` (asked for ${S.fps})`:''));
   L(CC.mic.on,CC.mic.on?'Microphone on':'Microphone off · video will have no sound');
   if(bat)L(bat.charging||bat.level>.3,`Battery ${Math.round(bat.level*100)}%`+(bat.charging?' · charging':''));
-  const mbm=S.bit/8*60,mem=navigator.deviceMemory;
-  if(mem){const mins=Math.floor(mem*1024*.25/mbm);L(mins>=10||+S.autoStop>0,`Memory allows about ${mins} min at ${S.bit} Mbps`+(+S.autoStop?` · auto-stop ${S.autoStop/60>=1?S.autoStop/60+' min':S.autoStop+' s'}`:''))}
-  else L(true,`About ${Math.round(mbm)} MB per minute at ${S.bit} Mbps`);
+  const br=CC.bitrate(),mbm=br/8*60,mem=navigator.deviceMemory;
+  if(CC.disk&&CC.disk.ok&&diskFree!=null){const mins=Math.floor(diskFree/1e6/mbm);L(mins>=10,`Storage: ${(diskFree/1e9).toFixed(1)} GB free · about ${mins} min at ${br} Mbps (recording goes to storage, not memory)`)}
+  else if(mem){const mins=Math.floor(mem*1024*.25/mbm);L(mins>=10||+S.autoStop>0,`Memory allows about ${mins} min at ${br} Mbps`+(+S.autoStop?` · auto-stop ${S.autoStop/60>=1?S.autoStop/60+' min':S.autoStop+' s'}`:''))}
+  else L(true,`About ${Math.round(mbm)} MB per minute at ${br} Mbps`);
   if(CC.clip)L(CC.clip[0]<=2,`Highlights clipping ${CC.clip[0].toFixed(1)}%`);
   L(!!(c.iso||c.exposureTime),c.iso||c.exposureTime?'Manual exposure available':'Exposure is automatic only on this camera');
   L(cam.man.exposureMode==='manual',cam.man.exposureMode==='manual'?'Exposure locked':'Exposure on auto · may shift during the take');

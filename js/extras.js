@@ -82,7 +82,8 @@ function thumb(){
   const g=$('#gal');if(!items.length)return;g.hidden=false;g.replaceChildren();
   if(items[0].blob.type.startsWith('image')){const i=h('img');i.src=items[0].url;g.append(i)}else g.textContent='▶';
 }
-CC.on('saved',({name,blob})=>{items.unshift({name,blob,url:URL.createObjectURL(blob)});while(items.length>24)URL.revokeObjectURL(items.pop().url);thumb()});
+CC.galleryAdd=(name,blob)=>{items.unshift({name,blob,url:URL.createObjectURL(blob)});while(items.length>24)URL.revokeObjectURL(items.pop().url);thumb()};
+CC.on('saved',({name,blob})=>CC.galleryAdd(name,blob));
 $('#gal').addEventListener('click',()=>{
   const g=h('div','gv'),hd=h('div','gh'),x=h('button','btn','Close'),grid=h('div','gg');
   x.onclick=()=>g.remove();hd.append(h('b','',`Session captures (${items.length})`),x);g.append(hd,grid);

@@ -33,7 +33,7 @@ function refresh(){
     p.btn.querySelector('small').textContent=p.lab+(m?' · M':' · A');
     p.btn.classList.toggle('man',m);p.btn.setAttribute('aria-pressed',String(sel===p));
   });
-  const s=cam.st;$('#sInfo').textContent=s.width?`${s.width}×${s.height} · ${Math.round(s.frameRate||0)} fps`:'—';
+  const s=cam.st,p=Math.min(s.width||0,s.height||0);$('#sInfo').textContent=s.width?`${p>=2000?'4K':p>=1400?'1440p':p>=1000?'1080p':p+'p'} · ${Math.round(s.frameRate||0)} fps`:'—';
   lensState();
 }
 function pick(p){sel=sel===p?null:p;$('#dial').hidden=!sel;if(sel)dial();refresh()}
@@ -97,15 +97,19 @@ async function fire(){
     if(+S.interval>0){ivN=0;const f=async()=>{await CC.still();ivN++;ui()};f();ivT=setInterval(f,S.interval*1000);ui();return}
     return CC.still();
   }
-  if(CC.rec.on)return CC.rec.stop();
+  if(S.mode==='lapse'){if(!CC.lapse||CC.lapse.rendering)return;if(!CC.lapse.on)await countdown();return CC.lapse.toggle()}
+  if(CC.rec.on)return CC.rec.stop(); /* video and slow motion record the same way */
   await countdown();CC.rec.start();
 }
+const lapseOn=()=>!!(CC.lapse&&(CC.lapse.on||CC.lapse.rendering));
 function ui(){
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===S.mode)));
-  const s=$('#shut');s.className=S.mode==='video'?'vid':'';s.setAttribute('aria-pressed',String(CC.rec.on||!!ivT));
-  $('#modes').style.pointerEvents=CC.rec.on||ivT?'none':'';$('#recT').hidden=!(CC.rec.on||ivT);
+  const busy=CC.rec.on||!!ivT||lapseOn(),s=$('#shut');s.className=S.mode==='photo'?'':'vid';s.setAttribute('aria-pressed',String(busy));
+  $('#modes').style.pointerEvents=busy?'none':'';$('#recT').hidden=!busy;
 }
-document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.m;CC.save();ui()}));
+CC.ui=ui;
+/* one listener for the whole strip, so modes added later (slow motion, timelapse) work too */
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b||CC.rec.on||ivT||lapseOn()||S.mode===b.dataset.m)return;S.mode=b.dataset.m;CC.save();ui();CC.emit('mode',S.mode)});
 $('#shut').addEventListener('click',fire);
 addEventListener('keydown',e=>{if(e.code==='Space'&&$('#sheet').hidden){e.preventDefault();fire()}});
 $('#flip').addEventListener('click',()=>{if(CC.rec.on)return;S.facing=cam.st.facingMode==='user'?'environment':'user';S.dev='';CC.save();cam.start()});
@@ -113,28 +117,39 @@ setInterval(()=>{
   const t=$('#recT');
   if(CC.rec.on){const s=Math.floor(((CC.rec.paused?CC.rec.pa:performance.now())-CC.rec.t0)/1000);t.textContent=`${CC.rec.paused?'❚❚ PAUSED':'● REC'} ${p2(s/60|0)}:${p2(s%60)} · ${((CC.rec.bytes||0)/1e6).toFixed(0)} MB`}
   else if(ivT)t.textContent=`◉ INTERVAL · ${ivN} shots`;
+  else if(CC.lapse&&CC.lapse.on)t.textContent=CC.lapse.label();
+  else if(CC.lapse&&CC.lapse.rendering)t.textContent='◉ …';
   refresh();
 },400);
 
 /* ── Settings sheet (built from CC.tools) ── */
 let tab=null;
+const Lt=x=>CC.t?CC.t(x):x;
+/* label + one-line explanation (Telugu or English) under every option */
+const lab=t=>{const s=el('span',{class:'lbl'},Lt(t.label)),hh=CC.hint?CC.hint(t.label):'';if(hh)s.append(el('small',{class:'hint'},hh));return s};
 function sheet(){
-  const tabs=[...new Set(CC.tools.map(t=>t.tab))];tab=tabs.includes(tab)?tab:tabs[0];
-  $('#tabs').replaceChildren(...tabs.map(t=>el('button',{'aria-selected':String(t===tab),onclick:()=>{tab=t;sheet()}},t)));
-  $('#tc').replaceChildren(...CC.tools.filter(t=>t.tab===tab).map(row));
+  const vis=CC.tools.filter(t=>!CC.visible||CC.visible(t));
+  const groups=CC.groups?CC.groups(vis):[...new Set(vis.map(t=>t.tab))].map(x=>({id:x,name:x,tabs:[x]}));
+  if(!groups.length)return;
+  tab=groups.some(g=>g.id===tab)?tab:groups[0].id;
+  $('#tabs').replaceChildren(...groups.map(g=>el('button',{'aria-selected':String(g.id===tab),onclick:()=>{tab=g.id;sheet();$('#tc').scrollTop=0}},g.name)));
+  const g=groups.find(x=>x.id===tab),out=[];
+  g.tabs.forEach(tb=>{const items=vis.filter(t=>t.tab===tb);if(!items.length)return;if(g.tabs.length>1)out.push(el('h4',{class:'sec'},CC.secName?CC.secName(tb):tb));items.forEach(t=>out.push(row(t)))});
+  $('#tc').replaceChildren(...out);
 }
+CC.openSheet=g=>{if(g)tab=g;sheet();$('#sheet').hidden=false};
 function row(t){
   if(t.type==='custom')return t.render();
   const dis=t.dis&&t.dis(),set=v=>{S[t.k]=v;CC.save();t.on&&t.on(v)};let ctl;
   if(t.type==='toggle'){ctl=el('input',{type:'checkbox',class:'sw',disabled:dis,onchange:e=>set(e.target.checked)});ctl.checked=!!S[t.k]}
   else if(t.type==='text'){ctl=el('input',{type:'text',class:'txt',maxlength:12,oninput:e=>set(e.target.value.replace(/[^\w-]/g,'')||'CINECAM')});ctl.value=S[t.k]}
   else if(t.type==='select'){
-    ctl=el('select',{disabled:dis,onchange:e=>{const v=e.target.value;set(!t.str&&v!==''&&!isNaN(+v)?+v:v)}},(typeof t.opts==='function'?t.opts():t.opts).map(([v,l])=>el('option',{value:v},l)));ctl.value=String(S[t.k]);
+    ctl=el('select',{disabled:dis,onchange:e=>{const v=e.target.value;set(!t.str&&v!==''&&!isNaN(+v)?+v:v)}},(typeof t.opts==='function'?t.opts():t.opts).map(([v,l])=>el('option',{value:v},Lt(l))));ctl.value=String(S[t.k]);
   }else if(t.type==='range'){
     const o=el('output',{},t.fmt(S[t.k])),r=el('input',{type:'range',min:t.min,max:t.max,step:t.step,oninput:e=>{const v=+e.target.value;o.textContent=t.fmt(v);set(v)}});
-    r.value=S[t.k];return el('div',{class:'row col'},el('div',{class:'rl'},el('span',{},t.label),o),r);
-  }else return el('div',{class:'row'},el('button',{class:'btn',disabled:dis,onclick:t.fn},t.label));
-  return el('label',{class:'row'},el('span',{},t.label),ctl);
+    r.value=S[t.k];return el('div',{class:'row col'},el('div',{class:'rl'},lab(t),o),r);
+  }else{const hh=CC.hint?CC.hint(t.label):'';return el('div',{class:'row col'},el('button',{class:'btn',disabled:dis,onclick:t.fn},Lt(t.label)),hh?el('small',{class:'hint'},hh):null)}
+  return el('label',{class:'row'},lab(t),ctl);
 }
 CC.sheet=sheet;
 $('#menu').addEventListener('click',()=>{sheet();$('#sheet').hidden=false});

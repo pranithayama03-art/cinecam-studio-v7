@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050607"><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.json">
+<title>CineCam Editor</title><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/studio.css"><link rel="stylesheet" href="css/editor.css">
+</head>
+<body class="studio ed">
+<header id="sbar">
+  <b class="brand">EDITOR</b><input id="pname" class="txt" maxlength="40" aria-label="Project name">
+  <span class="grow"></span>
+  <button class="btn" id="undo" title="Undo (Ctrl+Z)">↶</button>
+  <button class="btn" id="openb">Open</button>
+  <a class="btn" href="studio.html">Studio</a>
+</header>
+<main id="ewrap">
+  <div id="viewer"><canvas id="out"></canvas><div id="vmsg" hidden></div></div>
+  <div id="transport">
+    <button class="btn" id="home">⏮</button><button class="btn acc" id="play">▶</button>
+    <span id="tc">00:00.00 / 00:00.00</span><span class="grow"></span><div id="angles"></div>
+    <input type="range" id="scrub" min="0" max="10000" value="0" aria-label="Playhead">
+  </div>
+  <div id="tlw"><canvas id="tl"></canvas></div>
+  <div id="zoomr"><small>ZOOM</small><input type="range" id="zoom" min="0" max="100" value="0"><label class="chk"><input type="checkbox" id="allang" checked> Play all angles (smooth live switching)</label></div>
+  <nav id="etabs"></nav>
+  <section id="panel"></section>
+</main>
+<div id="toast" hidden></div><div id="pool" aria-hidden="true"></div>
+<script src="js/store.js"></script><script src="js/looks.js"></script><script src="js/editor.js"></script>
+</body></html>

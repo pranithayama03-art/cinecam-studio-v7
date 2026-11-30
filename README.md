@@ -61,3 +61,74 @@ The director gets the live picture plus REC / STOP, MARK, photo, tap focus, focu
 no server; works best on the same Wi-Fi network. Needs the app on https (same as the camera).
 
 Pipeline note: LUT recording, burn-in and the clapperboard re-draw each frame through a canvas, so 4K needs a recent phone.
+
+## v7 CineCam Studio
+**Phase A · Multi-camera hub** (`studio.html`, `js/studio.js`, camera side `js/studio-cam.js`, storage `js/store.js`):
+open `studio.html` on the director's phone or laptop, tap **+ ADD CAM**, scan the QR with a camera phone's normal camera app
+(it opens CineCam and joins), then scan the code the camera shows (Chrome on Android) or paste it. Up to 6 cameras (A–F).
+- Live grid of all angles (proxy stream about 640 px / 600 kbps per camera; full quality is recorded on each phone).
+- Tap a tile = program angle: that phone shows a red tally border. Keys 1–6 switch, Space = ALL REC, K = marker.
+- **ALL REC / STOP ALL**: clocks are synced (round-trip pings); every phone starts at the same scheduled moment.
+  Test result: within 2 ms on one computer; expect tens of ms over Wi-Fi, which the slate beep and editor audio sync correct.
+- Files are named `PREFIX_S04_3C_T02_CAMB.mp4` on every phone; the live cut list and markers are saved per take.
+- Clips transfer automatically to the hub after each take (WebRTC data channel) and are stored in the browser (IndexedDB).
+
+**Phase B · Editor** (`editor.html`, `js/editor.js`, `css/editor.css`):
+- Opens a studio take (angles placed by timestamps, live cuts as the first edit) or your own video files (up to 6 angles).
+- **Sync angles by audio** (waveform cross-correlation, 5 ms steps; refuses when there is no clear match) and ±1 frame nudges.
+- Multi-cam cutting: press A–F / 1–6 while playing to cut to that angle. Split, trim start/end, delete, undo, speed 0.25×–2×,
+  transitions (cut, cross dissolve, dip to black), J/L audio offsets (with "audio follows the picture").
+- Colour: exposure, contrast, saturation, temperature, 3D .cube LUT with strength.
+- Audio: one master mic or audio-follows-angle, level, low-cut, 5-band EQ, compressor, noise gate, music track with
+  ducking under dialogue, sound effects at the playhead.
+- Export 16:9 or 9:16 (auto-centre on motion, or manual reframe per clip), 720p / 1080p, MP4 where the browser supports it.
+  Export renders in real time (a 5-minute film takes 5 minutes); keep the screen on.
+- Notes: needs WebGL2. Phones decode several angles at once, so 3–4 angles at 1080p is realistic on a phone; turn off
+  "Play all angles" for long timelines. Noise reduction is a gate + low-cut, not an AI model.
+
+## v8 · Easy to use, cinema looks, safe recording
+**What changed for users**
+- **Easy / Pro modes** (top bar). Easy shows only the essentials; Pro shows everything (ISO, shutter, scopes, slate, shot list…).
+- **Telugu or English** (Settings → APP). Every option has a one-line explanation of what it does. A guide (`?`) opens on first use.
+- **One-tap LOOKS** under the viewfinder: Natural, Cinema, Blockbuster, 5D portrait, Wedding, Vintage film, Moody, Golden hour,
+  Vivid, Night clean, Black & white, with a Strength slider. Looks are applied to the preview, the recorded video and photos.
+- **Quality badge** (top left, e.g. "4K · 30 fps"): Best / 4K / 1080p / 720p, 24/25/30/60 fps, auto bitrate, and what the phone really offers.
+- **Speed check**: if the phone cannot render the chosen look at 4K fast enough, a banner offers 1080p before you record.
+
+**Look engine** (`js/grade.js`, presets and colour in `js/looks.js`): WebGL2 multi-pass. Night noise reduction (temporal, motion-safe),
+background blur (AI person mask via MediaPipe loaded from the internet the first time, else a lens-style blur around the focus point),
+HDR-style local tone mapping with highlight roll-off, clarity, pro-mist glow, 3D LUT, contrast/saturation/warmth, film halation,
+anamorphic streak flare, vignette, chromatic aberration, film grain and recorded cinema bars (1.85 / 2 / 2.39 / 2.76).
+24 fps is output as true 24p even when the camera delivers 30.
+
+**Recording safety** (`js/disk.js`): recordings are written piece by piece to the browser's private storage (OPFS) from a worker,
+so long 4K takes do not run out of memory; one keyframe per second so data reaches storage every second. If the app is closed or
+crashes during a take, the part recorded so far is offered in the gallery next time ("RECOVERED_…", kept 24 h).
+Photos use the full photo resolution the browser offers (ImageCapture), then the active look.
+
+**Editor**: the same looks (colour, HDR-style, grain, vignette, sharpness, cinema bars) and 4K export (upscaled with sharpening).
+
+**Limits (browser apps)**: true HDR (10-bit), RAW and the phone camera app's own night / cinematic modes are not available to
+browsers; 4K is used only when the phone gives it to the browser. The AI blur needs internet once (then it is cached).
+
+## v9 · Slow motion, timelapse, stabilization, face tracking, dual camera, Log & colour wheels
+**Modes** (strip above the shutter): PHOTO · VIDEO · SLOW-MO · TIMELAPSE (`js/modes.js`).
+- **Slow motion**: switches the camera to its highest frame rate (60, or 120 where the browser offers it), records, then plays the
+  take back 2× / 4× slower into a new `_SLOWMO` file at about 30 fps, keeping every captured frame. Sound is not kept in the slow file;
+  the normal-speed file (with sound) is kept too unless turned off. Tested: 192 frames at 60 fps → 6.4 s slow file with the same 192 frames.
+- **Timelapse**: one frame every 0.5–30 s (with the active look, at full quality), stored on disk, then turned into a 30 fps video.
+- **Dual camera**: opens the second camera if the phone allows two at once (many phones do not; the app says so and turns it off),
+  shows it in a corner (tap to move) and records it into the file.
+
+**Stabilization** (`js/grade.js`): image-based digital stabilization. Each frame is matched against the previous one at 96×54
+(±8 px search, sub-pixel), the camera path is smoothed and the shake is removed inside a 12% crop. Handles up/down/left/right shake,
+not rotation. Tested on a synthetic shaky video: frame-to-frame shake 7.99 / 6.94 px → 0.87 / 0.77 px.
+
+**Face tracking** (`js/face.js`): MediaPipe face detector (internet needed once, then cached) or the browser's FaceDetector.
+A box follows the face; the camera's focus/exposure point (pointsOfInterest, where supported), the lens blur and the subject light
+follow it. Manual focus is never overridden.
+
+**Colour**: CineCam **Log** look (flat, for grading) with an exact inverse (**Log → Rec.709**) in the editor and as a downloadable
+`.cube` for DaVinci Resolve / Premiere. **Colour wheels** (lift / gamma / gain, drag a dot; Pro mode) in the camera and the editor.
+**Skin tone protection** keeps faces natural under strong looks. **Subject light** brightens and warms the person (AI mask, face box
+or focus area) and slightly darkens the surroundings.

@@ -85,3 +85,55 @@ select{background:var(--s2);border:1px solid var(--ln);border-radius:6px;padding
 #scanb{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#000d;border:1px solid var(--acc);border-radius:8px;padding:8px 12px;z-index:5}
 #tally{position:fixed;inset:0;pointer-events:none;z-index:40;border:6px solid var(--rec);border-radius:4px}#tally.pvw{border-color:var(--ok)}
 #stc{color:var(--ok);font-weight:600}
+/* ═══ v8: easy mode, looks, quality, help ═══ */
+body.easy #params,body.easy #dial,body.easy #clip,body.easy #fpsm,body.easy #tcc{display:none!important}
+#top .r .pill#modeb,#top .r .pill#helpb{padding:3px 9px;color:var(--fg);border-color:#3a434b}
+#modeb[aria-pressed=true]{background:var(--acc);color:var(--ink);border-color:var(--acc)}
+#sInfo.qbadge{cursor:pointer;color:var(--fg);border:1px solid #3a434b;border-radius:999px;padding:3px 10px;font-weight:600;white-space:nowrap}
+#lookbar{display:grid;gap:6px;min-width:0}
+#looks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0 2px}
+.lchip{flex:none;display:grid;justify-items:center;gap:1px;padding:6px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--s2);color:var(--fg);min-width:64px}
+.lchip b{font:600 12px var(--sans);white-space:nowrap}.lchip small{font:500 9px var(--mono);color:var(--mut);letter-spacing:.04em;white-space:nowrap}
+.lchip.on{background:var(--acc);border-color:var(--acc);color:var(--ink)}.lchip.on small{color:#4a3500}
+#lookamt{display:flex;align-items:center;gap:10px;font:600 11px var(--sans);color:var(--mut)}#lookamt input{flex:1;height:22px}#lookamt output{font:12px var(--mono);color:var(--acc);min-width:38px;text-align:right}
+.row .lbl{display:grid;gap:2px;min-width:0}.hint{display:block;font:400 11px/1.4 var(--sans);color:var(--mut);white-space:normal}
+.hint.warn{color:#ffb2ab}.row.col .btn{justify-self:start}
+#tc h4.sec{margin:16px 0 2px;font:700 11px var(--mono);letter-spacing:.08em;color:var(--acc)}
+.lookgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 0}
+.lk{display:grid;gap:3px;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--s2)}
+.lk b{font:600 13px var(--sans)}.lk small{font:11px/1.35 var(--sans);color:var(--mut)}.lk.on{border-color:var(--acc);background:#241c08}
+.approw{display:grid;gap:10px;padding:10px 0}.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chips>span{font:600 11px var(--sans);color:var(--mut);min-width:70px}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--s2);font:600 12px var(--sans);color:var(--fg)}.chip.on{background:var(--acc);border-color:var(--acc);color:var(--ink)}.chip:disabled{opacity:.35}
+.qs{position:fixed;inset:0;z-index:25;background:#000a;display:grid;align-items:end;justify-items:center}
+.qbox{width:min(100%,560px);max-height:86dvh;overflow:auto;background:var(--s1);border:1px solid var(--ln);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.qhd{display:flex;justify-content:space-between;align-items:center}.qhd b{font:700 15px var(--sans)}
+.qnow{font:600 13px var(--mono);color:var(--acc)}.note{font:12px/1.5 var(--sans);color:var(--mut);margin:4px 0 0;border-top:1px solid var(--ln);padding-top:10px}
+.qbox.help .hsec h4{margin:6px 0 4px;font:700 13px var(--sans);color:var(--acc)}.qbox.help .hsec p{margin:0 0 6px;font:13px/1.6 var(--sans);color:var(--fg)}
+.qbox .btn.acc{background:var(--acc);color:var(--ink);border-color:var(--acc);padding:11px}
+@media(orientation:landscape) and (max-height:560px){.qs{align-items:center}.qbox{border-radius:16px;max-height:94dvh}}
+/* Telugu: letter-spacing and monospace fonts break Telugu conjuncts, so text in Telugu uses the sans font, no spacing, larger size */
+html:lang(te) #tabs button,html:lang(te) .seg button,html:lang(te) #tc h4.sec,html:lang(te) .pill,html:lang(te) .btn,html:lang(te) .chip,html:lang(te) .lchip b,html:lang(te) .dh,html:lang(te) .qhd b,html:lang(te) .qnow,html:lang(te) #toast,html:lang(te) #msg{letter-spacing:0!important;font-family:var(--sans)}
+html:lang(te) #tabs button{font-size:13px;font-weight:600;padding:12px 12px}
+html:lang(te) .seg button{font-size:13px;font-weight:600;padding:7px 12px}
+html:lang(te) #tc h4.sec{font-size:13px}
+html:lang(te) .hint{font-size:12px;line-height:1.5}
+html:lang(te) .row .lbl{font-size:14px}
+#perfb{position:absolute;left:10px;right:10px;top:10px;z-index:6;display:grid;gap:8px;background:#000e;border:1px solid var(--acc);border-radius:10px;padding:10px 12px;font:13px/1.5 var(--sans)}
+#perfb .chips{gap:8px}
+.wheels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 0}
+.wcol{display:grid;gap:6px;justify-items:center;font:600 11px var(--sans);color:var(--mut)}.wcol b{font-weight:600;text-align:center}
+.wheel{position:relative;width:100%;max-width:120px;aspect-ratio:1;border-radius:50%;touch-action:none;cursor:crosshair;border:1px solid var(--ln);
+  background:radial-gradient(circle,#7a7a7a 0,rgba(122,122,122,0) 70%),conic-gradient(from 0deg,#f44,#ff4,#4f4,#4ff,#44f,#f4f,#f44)}
+.wheel i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid #000;box-shadow:0 0 0 1px #fff8;pointer-events:none}
+.wcol input{width:100%}
+/* v9: four modes on their own row, face box, picture-in-picture */
+#bar{flex-wrap:wrap;row-gap:8px}#modes{order:-1;flex:1 1 100%;justify-content:center;overflow-x:auto;scrollbar-width:none}
+#facebox{position:absolute;border:2px solid var(--acc);border-radius:8px;pointer-events:none;box-shadow:0 0 0 1px #0008;transition:left .12s,top .12s,width .12s,height .12s;z-index:3}
+#pipv{position:absolute;z-index:4;border:2px solid #fff;border-radius:10px;background:#000;object-fit:cover;aspect-ratio:16/9;box-shadow:0 4px 18px #000a}
+#pipv.tr{top:2.5%;right:2.5%}#pipv.tl{top:2.5%;left:2.5%}#pipv.br{bottom:2.5%;right:2.5%}#pipv.bl{bottom:2.5%;left:2.5%}
+#mpool{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none}#mpool video{width:2px;height:2px}
+/* shutter stays centred under the modes row */
+#bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#bar #modes{grid-column:1/-1;justify-self:center;max-width:100%}
+#bar #shut{grid-column:2}
+#bar .rt{grid-column:3;justify-self:end}
